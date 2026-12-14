@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minto AI — Senior Merchandising & Knit Costing Copilot</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            900: '#0B132B',
+                            800: '#1C2541',
+                            700: '#3A506B',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar for sleek executive look */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .markdown-body p { margin-bottom: 0.65rem; }
+        .markdown-body ul { list-style-type: disc; padding-left: 1.25rem; margin-bottom: 0.65rem; }
+        .markdown-body ol { list-style-type: decimal; padding-left: 1.25rem; margin-bottom: 0.65rem; }
+        .markdown-body strong { font-weight: 700; color: #0f172a; }
+        .markdown-body h3 { font-weight: 700; font-size: 0.95rem; margin-top: 0.75rem; margin-bottom: 0.35rem; color: #065f46; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Toast Notification Banner (No alert() allowed) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Top Executive Header -->
+    <header class="bg-slate-900 text-white shadow-lg border-b border-slate-800 sticky top-0 z-40">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <!-- Brand & Persona Identity -->
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-md shadow-emerald-950/50 border border-emerald-400/30">
+                    <i class="fa-solid fa-layer-group text-white text-lg"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">Minto AI</h1>
+                        <span class="px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-full">
+                            RMG Knit Copilot
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400">
+                        Executive Workspace for <span class="text-slate-200 font-medium">Jahangir Alom Minto</span> &bull; Senior Merchandiser &amp; Knit Costing Expert
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right Status & Quick Actions -->
+            <div class="flex items-center gap-3">
+                <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700 text-xs text-slate-300">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>Gazipur Knit Hub Standards &bull; FOB / L/C Ready</span>
+                </div>
+                <button onclick="openSavedModal()" class="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium border border-slate-700 transition cursor-pointer">
+                    <i class="fa-solid fa-folder-open text-emerald-400"></i>
+                    <span>Saved Sheets (<span id="saved-count">0</span>)</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Grid -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT COLUMN (7 Cols on Desktop): Live FOB Costing Sheet & Presets -->
+        <section class="lg:col-span-7 flex flex-col gap-5">
+
+            <!-- Quick Preset Templates Bar -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-bolt text-amber-500 text-sm"></i>
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Quick RMG Knit Presets</h2>
+                    </div>
+                    <span class="text-[11px] text-slate-400">Load standard Bangladesh factory benchmarks</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <button onclick="applyPreset('basic_tee')" class="text-left p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 transition group cursor-pointer">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-800 group-hover:text-emerald-700">Men's Crew Neck Tee</span>
+                            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">160 GSM</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1">100% Cotton S/J &bull; 30s Combed</p>
+                    </button>
+
+                    <button onclick="applyPreset('pique_polo')" class="text-left p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 transition group cursor-pointer">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-800 group-hover:text-emerald-700">Men's Pique Polo</span>
+                            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">220 GSM</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1">CVC (60/40) Pique &bull; Flat Knit Collar</p>
+                    </button>
+
+                    <button onclick="applyPreset('fleece_hoodie')" class="text-left p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 transition group cursor-pointer">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-800 group-hover:text-emerald-700">Heavy Fleece Hoodie</span>
+                            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">320 GSM</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1">3-Thread Brushed &bull; Kangaroo Pocket</p>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interactive Knit Garment Costing Calculator -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                <!-- Card Header -->
+                <div class="bg-slate-800 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-calculator text-emerald-400"></i>
+                        <h2 class="font-bold text-sm sm:text-base">Live Knit FOB Costing Sheet (Per Dozen / Pc)</h2>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="saveCurrentCosting()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-medium text-white flex items-center gap-1.5 transition cursor-pointer">
+                            <i class="fa-solid fa-bookmark text-emerald-400"></i> Save Sheet
+                        </button>
+                        <button onclick="copyQuoteSummary()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+                            <i class="fa-solid fa-copy"></i> Copy Buyer Quote
+                        </button>
+                    </div>
+                </div>
+
+                <div class="p-5 space-y-6">
+                    <!-- Section 1: Style & Buyer Identification -->
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
+                            <i class="fa-solid fa-tag text-slate-400"></i> 1. Style &amp; Fabrication Specification
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Style Name / Ref</label>
+                                <input type="text" id="styleName" value="JM-26-104 Crew Tee" oninput="calculateCosting()"
+                                    class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Buyer Name</label>
+                                <input type="text" id="buyerName" value="H&M / European Retail" oninput="calculateCosting()"
+                                    class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Garment Type</label>
+                                <select id="garmentType" onchange="calculateCosting()"
+                                    class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                                    <option value="Basic Tee">Basic Tee</option>
+                                    <option value="Polo Shirt">Polo Shirt</option>
+                                    <option value="Hoodie">Hoodie</option>
+                                    <option value="Fleece Sweatshirt">Fleece Sweatshirt</option>
+                                    <option value="Jogger">Jogger</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Fabric Structure</label>
+                                <select id="fabricType" onchange="calculateCosting()"
+                                    class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                                    <option value="Single Jersey">Single Jersey</option>
+                                    <option value="Pique">Pique</option>
+                                    <option value="Fleece">Fleece (3-Thread)</option>
+                                    <option value="Rib">1x1 / 2x2 Rib</option>
+                                    <option value="French Terry">French Terry</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Measurement & Consumption Parameters -->
+                    <div class="pt-4 border-t border-slate-100">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-ruler-combined text-slate-400"></i> 2. Garment Measurements &amp; GSM (in cm)
+                            </h3>
+                            <span class="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                                Standard Allowance: +8cm Length / +4cm Chest
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Fabric GSM</label>
+                                <input type="number" id="gsm" value="160" min="80" max="600" step="5" oninput="calculateCosting()"
+                                    class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Body Length (cm)</label>
+                                <input type="number" id="bodyLength" value="72" min="30" max="150" step="0.5" oninput="calculateCosting()"
+                                    class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">1/2 Chest (cm)</label>
+                                <input type="number" id="chestWidth" value="52" min="20" max="100" step="0.5" oninput="calculateCosting()"
+                                    class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Sleeve Length (cm)</label>
+                                <input type="number" id="sleeveLength" value="22" min="0" max="100" step="0.5" oninput="calculateCosting()"
+                                    class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+                            <div class="col-span-2 sm:col-span-1">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Process Wastage %</label>
+                                <input type="number" id="wastagePct" value="10" min="0" max="35" step="0.5" oninput="calculateCosting()"
+                                    class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Yarn, Dyeing, Trims, CM & Commercial Costs -->
+                    <div class="pt-4 border-t border-slate-100">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
+                            <i class="fa-solid fa-dollar-sign text-slate-400"></i> 3. Cost Breakdown Inputs (USD)
+                        </h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Yarn Price ($/kg)</label>
+                                <input type="number" id="yarnPrice" value="3.65" min="0" step="0.05" oninput="calculateCosting()"
+                                    class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Knit &amp; Dyeing ($/kg)</label>
+                                <input type="number" id="knitDyePrice" value="2.10" min="0" step="0.05" oninput="calculateCosting()"
+                                    class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Accessories/Trims ($/dz)</label>
+                                <input type="number" id="trimsCost" value="2.40" min="0" step="0.10" oninput="calculateCosting()"
+                                    class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Print / Emb. ($/dz)</label>
+                                <input type="number" id="printCost" value="1.50" min="0" step="0.10" oninput="calculateCosting()"
+                                    class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">CM Cost ($/dz)</label>
+                                <input type="number" id="cmCost" value="5.50" min="0" step="0.10" oninput="calculateCosting()"
+                                    class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Commercial / Bank %</label>
+                                <input type="number" id="commercialPct" value="3.5" min="0" max="20" step="0.25" oninput="calculateCosting()"
+                                    class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Target Margin %</label>
+                                <input type="number" id="marginPct" value="8.0" min="0" max="50" step="0.5" oninput="calculateCosting()"
+                                    class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Buyer Target FOB ($/pc)</label>
+                                <input type="number" id="buyerTargetFob" value="2.35" min="0" step="0.01" oninput="calculateCosting()"
+                                    class="w-full px-3 py-2 text-sm rounded-lg border border-amber-300 bg-amber-50/40 focus:ring-2 focus:ring-amber-500 outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- LIVE EXECUTIVE OUTPUT SUMMARY PANEL -->
+                    <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-inner">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-800">
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">
+                                <i class="fa-solid fa-chart-pie mr-1"></i> Live Calculated Costing Breakdown
+                            </span>
+                            <span id="margin-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                                Healthy Margin
+                            </span>
+                        </div>
+
+                        <!-- Key KPI Metrics Grid -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+                            <div class="bg-slate-800/90 p-3 rounded-xl border border-slate-700/70">
+                                <div class="text-[11px] text-slate-400">Fabric Consumption</div>
+                                <div class="text-lg font-extrabold text-white mt-0.5"><span id="out-consumption">2.25</span> <span class="text-xs font-normal text-slate-400">kg/dz</span></div>
+                                <div class="text-[10px] text-slate-400 mt-0.5">Incl. <span id="out-wastage-label">10</span>% wastage</div>
+                            </div>
+
+                            <div class="bg-slate-800/90 p-3 rounded-xl border border-slate-700/70">
+                                <div class="text-[11px] text-slate-400">Total Fabric Cost</div>
+                                <div class="text-lg font-extrabold text-sky-300 mt-0.5">$<span id="out-fabric-cost">12.94</span> <span class="text-xs font-normal text-slate-400">/dz</span></div>
+                                <div class="text-[10px] text-slate-400 mt-0.5">Yarn: $<span id="out-yarn-cost">8.21</span>/dz</div>
+                            </div>
+
+                            <div class="bg-slate-800/90 p-3 rounded-xl border border-slate-700/70">
+                                <div class="text-[11px] text-slate-400">Total Cost (Ex-Profit)</div>
+                                <div class="text-lg font-extrabold text-slate-200 mt-0.5">$<span id="out-total-cost-dz">23.12</span> <span class="text-xs font-normal text-slate-400">/dz</span></div>
+                                <div class="text-[10px] text-slate-400 mt-0.5">Net: $<span id="out-net-fob-pc">1.93</span>/pc</div>
+                            </div>
+
+                            <div class="bg-gradient-to-br from-emerald-600 to-teal-700 p-3 rounded-xl border border-emerald-400/40 shadow-md">
+                                <div class="text-[11px] text-emerald-100 font-medium">Quoted FOB Price</div>
+                                <div class="text-xl font-extrabold text-white mt-0.5">$<span id="out-quoted-fob-pc">2.08</span> <span class="text-xs font-normal text-emerald-100">/pc</span></div>
+                                <div class="text-[10px] text-emerald-100 mt-0.5">$<span id="out-quoted-fob-dz">24.97</span> / dozen</div>
+                            </div>
+                        </div>
+
+                        <!-- Target vs Quoted Comparison Bar -->
+                        <div class="bg-slate-800/60 rounded-xl p-3 border border-slate-700/60 flex flex-wrap items-center justify-between gap-3 text-xs">
+                            <div class="flex items-center gap-4">
+                                <div>
+                                    <span class="text-slate-400">Buyer Target:</span>
+                                    <span class="font-bold text-amber-300 ml-1">$<span id="out-target-display">2.35</span>/pc</span>
+                                </div>
+                                <div>
+                                    <span class="text-slate-400">Variance:</span>
+                                    <span id="out-variance" class="font-bold text-emerald-400 ml-1">+$0.27/pc</span>
+                                </div>
+                            </div>
+                            <button onclick="sendCostingToAI()" class="text-emerald-400 hover:text-emerald-300 font-semibold flex items-center gap-1.5 transition cursor-pointer">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Analyze Sheet with Minto AI &rarr;
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT COLUMN (5 Cols on Desktop): AI Merchandising & Negotiation Assistant -->
+        <section class="lg:col-span-5 flex flex-col bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden h-[760px] lg:sticky lg:top-20">
+            <!-- Chat Header -->
+            <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between border-b border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-sm text-white">Executive Merchandising AI</h2>
+                        <p class="text-[11px] text-slate-400">Negotiation, Tech Pack Audit &amp; Yarn Advisory</p>
+                    </div>
+                </div>
+                <button onclick="clearChat()" title="Reset Conversation" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer">
+                    <i class="fa-solid fa-rotate-right text-xs"></i>
+                </button>
+            </div>
+
+            <!-- Quick-Prompt Chips -->
+            <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200/80 flex gap-2 overflow-x-auto no-scrollbar">
+                <button onclick="triggerQuickPrompt('Draft FOB Counter-Offer Email')"
+                    class="shrink-0 px-3 py-1.5 rounded-full bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 text-xs font-medium shadow-2xs transition cursor-pointer">
+                    ✉️ Draft FOB Counter-Offer Email
+                </button>
+                <button onclick="triggerQuickPrompt('Optimize Consumption for Fleece Hoodie')"
+                    class="shrink-0 px-3 py-1.5 rounded-full bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 text-xs font-medium shadow-2xs transition cursor-pointer">
+                    📐 Optimize Fleece Consumption
+                </button>
+                <button onclick="triggerQuickPrompt('Breakdown CM for 180 GSM Basic Tee')"
+                    class="shrink-0 px-3 py-1.5 rounded-full bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 text-xs font-medium shadow-2xs transition cursor-pointer">
+                    ⚙️ Breakdown CM (180 GSM Tee)
+                </button>
+                <button onclick="triggerQuickPrompt('Explain Yarn Price Surge to Buyer')"
+                    class="shrink-0 px-3 py-1.5 rounded-full bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 text-xs font-medium shadow-2xs transition cursor-pointer">
+                    📈 Explain Yarn Surge to Buyer
+                </button>
+            </div>
+
+            <!-- Chat Messages Container -->
+            <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/50">
+                <!-- Initial Welcome Message -->
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+                        <i class="fa-solid fa-user-tie text-xs"></i>
+                    </div>
+                    <div class="bg-white border border-slate-200/90 rounded-2xl rounded-tl-none p-3.5 shadow-2xs text-sm text-slate-700 leading-relaxed max-w-[90%]">
+                        <p class="font-semibold text-slate-900 mb-1">Assalamu Alaikum, Jahangir Bhai! Ready for today's costing &amp; buyer negotiations.</p>
+                        <p class="text-xs text-slate-600">
+                            I have full live visibility into your FOB Costing Sheet on the left. Paste a buyer's target price, tech pack details, or select a quick prompt above to draft counter-offers, audit consumption, or justify CM/yarn costs.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Input Form -->
+            <div class="p-3.5 bg-white border-t border-slate-200">
+                <form id="chat-form" onsubmit="handleChatSubmit(event)" class="flex items-end gap-2">
+                    <textarea id="chat-input" rows="2" placeholder="Paste buyer target price, tech pack notes, or ask a merchandising question..."
+                        onkeydown="handleInputKeydown(event)"
+                        class="flex-1 px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none resize-none bg-slate-50 focus:bg-white transition"></textarea>
+                    <button type="submit" id="send-btn"
+                        class="px-4 py-3 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white font-semibold text-sm flex items-center justify-center transition shadow-sm cursor-pointer shrink-0">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+                <div class="flex items-center justify-between mt-2 px-1 text-[11px] text-slate-400">
+                    <span>Press <kbd class="px-1 py-0.5 bg-slate-100 border border-slate-300 rounded text-[10px]">Enter</kbd> to send, <kbd class="px-1 py-0.5 bg-slate-100 border border-slate-300 rounded text-[10px]">Shift+Enter</kbd> for new line</span>
+                    <span class="text-emerald-600 font-medium"><i class="fa-solid fa-link text-[10px]"></i> Synced with Live Sheet</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Saved Costing Sheets Modal -->
+    <div id="saved-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-2xl w-full overflow-hidden flex flex-col max-h-[80vh]">
+            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-folder-open text-emerald-400"></i>
+                    <h3 class="font-bold text-base">Saved FOB Costing Sheets</h3>
+                </div>
+                <button onclick="closeSavedModal()" class="text-slate-400 hover:text-white transition cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div id="saved-list" class="p-5 overflow-y-auto space-y-3 flex-1">
+                <!-- Populated dynamically via JS -->
+            </div>
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+                <button onclick="closeSavedModal()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold transition cursor-pointer">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. STATE & PRESET CONFIGURATIONS
+        // =========================================================================
+        const PRESETS = {
+            basic_tee: {
+                styleName: "JM-26-104 Crew Tee",
+                buyerName: "H&M / European Retail",
+                garmentType: "Basic Tee",
+                fabricType: "Single Jersey",
+                gsm: 160,
+                bodyLength: 72,
+                chestWidth: 52,
+                sleeveLength: 22,
+                wastagePct: 10,
+                yarnPrice: 3.65,
+                knitDyePrice: 2.10,
+                trimsCost: 2.40,
+                printCost: 1.50,
+                cmCost: 5.50,
+                commercialPct: 3.5,
+                marginPct: 8.0,
+                buyerTargetFob: 2.35
+            },
+            pique_polo: {
+                styleName: "JM-26-209 Classic Pique Polo",
+                buyerName: "Next UK / Menswear",
+                garmentType: "Polo Shirt",
+                fabricType: "Pique",
+                gsm: 220,
+                bodyLength: 74,
+                chestWidth: 54,
+                sleeveLength: 23,
+                wastagePct: 12,
+                yarnPrice: 3.55,
+                knitDyePrice: 2.45,
+                trimsCost: 4.80, // Collar/Cuff rib, buttons, placket fusing
+                printCost: 1.85, // Left chest embroidery
+                cmCost: 8.50,
+                commercialPct: 3.5,
+                marginPct: 8.5,
+                buyerTargetFob: 3.60
+            },
+            fleece_hoodie: {
+                styleName: "JM-26-315 Heavyweight Hoodie",
+                buyerName: "Primark / Winter Capsule",
+                garmentType: "Hoodie",
+                fabricType: "Fleece",
+                gsm: 320,
+                bodyLength: 73,
+                chestWidth: 58,
+                sleeveLength: 64,
+                wastagePct: 12,
+                yarnPrice: 3.40,
+                knitDyePrice: 2.85, // Includes brushing & enzyme wash
+                trimsCost: 6.50, // Drawcord, eyelets, rib cuffs/hem, hood lining
+                printCost: 2.60, // Puff/high-density chest print
+                cmCost: 12.50,
+                commercialPct: 4.0,
+                marginPct: 9.0,
+                buyerTargetFob: 5.85
+            }
+        };
+
+        let currentCalculatedData = {};
+        let chatHistory = [];
+
+        // =========================================================================
+        // 2. CORE RMG KNIT COSTING ENGINE
+        // =========================================================================
+        function calculateCosting() {
+            // Read Inputs
+            const styleName = document.getElementById('styleName').value.trim() || 'Unnamed Style';
+            const buyerName = document.getElementById('buyerName').value.trim() || 'Prospective Buyer';
+            const garmentType = document.getElementById('garmentType').value;
+            const fabricType = document.getElementById('fabricType').value;
+
+            const gsm = parseFloat(document.getElementById('gsm').value) || 0;
+            const bodyLength = parseFloat(document.getElementById('bodyLength').value) || 0;
+            const chestWidth = parseFloat(document.getElementById('chestWidth').value) || 0;
+            const sleeveLength = parseFloat(document.getElementById('sleeveLength').value) || 0;
+            const wastagePct = parseFloat(document.getElementById('wastagePct').value) || 0;
+
+            const yarnPrice = parseFloat(document.getElementById('yarnPrice').value) || 0;
+            const knitDyePrice = parseFloat(document.getElementById('knitDyePrice').value) || 0;
+            const trimsCost = parseFloat(document.getElementById('trimsCost').value) || 0;
+            const printCost = parseFloat(document.getElementById('printCost').value) || 0;
+            const cmCost = parseFloat(document.getElementById('cmCost').value) || 0;
+            const commercialPct = parseFloat(document.getElementById('commercialPct').value) || 0;
+            const marginPct = parseFloat(document.getElementById('marginPct').value) || 0;
+            const buyerTargetFob = parseFloat(document.getElementById('buyerTargetFob').value) || 0;
+
+            // Standard Bangladesh RMG Allowance (Seam + Shrinkage Allowance: +8cm Length, +4cm Chest)
+            const lengthAllowance = 8;
+            const chestAllowance = 4;
+
+            // Standard RMG Knit Consumption Formula (kg/dz):
+            // ((Body Length + Sleeve Length + Allowance) * (Chest + Allowance) * 2 * GSM * 12) / 10,000,000 * (1 + Wastage%)
+            const rawConsumptionKgDz = ((bodyLength + sleeveLength + lengthAllowance) * (chestWidth + chestAllowance) * 2 * gsm * 12) / 10000000;
+            const finalConsumptionKgDz = rawConsumptionKgDz * (1 + (wastagePct / 100));
+
+            // Cost Components per Dozen
+            const yarnCostDz = finalConsumptionKgDz * yarnPrice;
+            const knitDyeCostDz = finalConsumptionKgDz * knitDyePrice;
+            const totalFabricCostDz = yarnCostDz + knitDyeCostDz;
+
+            const manufacturingSubtotalDz = totalFabricCostDz + trimsCost + printCost + cmCost;
+            const commercialCostDz = manufacturingSubtotalDz * (commercialPct / 100);
+            const totalCostExProfitDz = manufacturingSubtotalDz + commercialCostDz;
+            const netFobPc = totalCostExProfitDz / 12;
+
+            const profitAmountDz = totalCostExProfitDz * (marginPct / 100);
+            const quotedFobDz = totalCostExProfitDz + profitAmountDz;
+            const quotedFobPc = quotedFobDz / 12;
+
+            // Target Comparison
+            const variancePc = buyerTargetFob - quotedFobPc;
+
+            // Store state for AI & Export
+            currentCalculatedData = {
+                styleName,
+                buyerName,
+                garmentType,
+                fabricType,
+                gsm,
+                bodyLength,
+                chestWidth,
+                sleeveLength,
+                wastagePct,
+                yarnPrice,
+                knitDyePrice,
+                trimsCost,
+                printCost,
+                cmCost,
+                commercialPct,
+                marginPct,
+                buyerTargetFob,
+                consumptionKgDz: finalConsumptionKgDz,
+                yarnCostDz,
+                knitDyeCostDz,
+                totalFabricCostDz,
+                commercialCostDz,
+                totalCostExProfitDz,
+                netFobPc,
+                quotedFobDz,
+                quotedFobPc,
+                variancePc
+            };
+
+            // Update DOM
+            document.getElementById('out-consumption').textContent = finalConsumptionKgDz.toFixed(2);
+            document.getElementById('out-wastage-label').textContent = wastagePct;
+            document.getElementById('out-fabric-cost').textContent = totalFabricCostDz.toFixed(2);
+            document.getElementById('out-yarn-cost').textContent = yarnCostDz.toFixed(2);
+            document.getElementById('out-total-cost-dz').textContent = totalCostExProfitDz.toFixed(2);
+            document.getElementById('out-net-fob-pc').textContent = netFobPc.toFixed(2);
+            document.getElementById('out-quoted-fob-pc').textContent = quotedFobPc.toFixed(2);
+            document.getElementById('out-quoted-fob-dz').textContent = quotedFobDz.toFixed(2);
+            document.getElementById('out-target-display').textContent = buyerTargetFob.toFixed(2);
+
+            const varianceEl = document.getElementById('out-variance');
+            const badgeEl = document.getElementById('margin-status-badge');
+
+            if (buyerTargetFob <= 0) {
+                varianceEl.textContent = "N/A";
+                varianceEl.className = "font-bold text-slate-400 ml-1";
+            } else if (variancePc >= 0) {
+                varianceEl.textContent = `+$${variancePc.toFixed(2)}/pc (Target Above Quote)`;
+                varianceEl.className = "font-bold text-emerald-400 ml-1";
+                badgeEl.textContent = "Target Achievable ✓";
+                badgeEl.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+            } else if (buyerTargetFob >= netFobPc) {
+                varianceEl.textContent = `-$${Math.abs(variancePc).toFixed(2)}/pc (Thin Margin)`;
+                varianceEl.className = "font-bold text-amber-400 ml-1";
+                badgeEl.textContent = "Negotiation Zone";
+                badgeEl.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30";
+            } else {
+                varianceEl.textContent = `-$${Math.abs(variancePc).toFixed(2)}/pc (Below Net Cost!)`;
+                varianceEl.className = "font-bold text-rose-400 ml-1";
+                badgeEl.textContent = "Loss Alert ⚠️";
+                badgeEl.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30";
+            }
+        }
+
+        function applyPreset(key) {
+            const p = PRESETS[key];
+            if (!p) return;
+            document.getElementById('styleName').value = p.styleName;
+            document.getElementById('buyerName').value = p.buyerName;
+            document.getElementById('garmentType').value = p.garmentType;
+            document.getElementById('fabricType').value = p.fabricType;
+            document.getElementById('gsm').value = p.gsm;
+            document.getElementById('bodyLength').value = p.bodyLength;
+            document.getElementById('chestWidth').value = p.chestWidth;
+            document.getElementById('sleeveLength').value = p.sleeveLength;
+            document.getElementById('wastagePct').value = p.wastagePct;
+            document.getElementById('yarnPrice').value = p.yarnPrice;
+            document.getElementById('knitDyePrice').value = p.knitDyePrice;
+            document.getElementById('trimsCost').value = p.trimsCost;
+            document.getElementById('printCost').value = p.printCost;
+            document.getElementById('cmCost').value = p.cmCost;
+            document.getElementById('commercialPct').value = p.commercialPct;
+            document.getElementById('marginPct').value = p.marginPct;
+            document.getElementById('buyerTargetFob').value = p.buyerTargetFob;
+
+            calculateCosting();
+            showToast(`Loaded preset: ${p.styleName}`, 'success');
+        }
+
+        // =========================================================================
+        // 3. CLIPBOARD EXPORT & LOCAL STORAGE SAVED SHEETS
+        // =========================================================================
+        function copyQuoteSummary() {
+            const d = currentCalculatedData;
+            const summaryText = `FOB QUOTATION SUMMARY — ${d.styleName}
+Buyer: ${d.buyerName}
+Garment: ${d.garmentType} | Fabric: ${d.fabricType} (${d.gsm} GSM)
+Measurements (cm): Length ${d.bodyLength} x 1/2 Chest ${d.chestWidth} x Sleeve ${d.sleeveLength}
+--------------------------------------------------
+• Fabric Consumption: ${d.consumptionKgDz.toFixed(2)} kg/dz (incl. ${d.wastagePct}% wastage)
+• Yarn Cost: $${d.yarnCostDz.toFixed(2)}/dz (@ $${d.yarnPrice.toFixed(2)}/kg)
+• Knitting & Dyeing/Finish: $${d.knitDyeCostDz.toFixed(2)}/dz (@ $${d.knitDyePrice.toFixed(2)}/kg)
+• Total Fabric Cost: $${d.totalFabricCostDz.toFixed(2)}/dz
+• Accessories & Trims: $${d.trimsCost.toFixed(2)}/dz
+• Print / Embroidery: $${d.printCost.toFixed(2)}/dz
+• Cost of Making (CM): $${d.cmCost.toFixed(2)}/dz
+• Commercial & Bank (${d.commercialPct}%): $${d.commercialCostDz.toFixed(2)}/dz
+--------------------------------------------------
+QUOTED FOB PRICE: $${d.quotedFobPc.toFixed(2)} / pc ($${d.quotedFobDz.toFixed(2)} / dz)
+Payment Terms: At Sight Irrevocable L/C | Port: Chittagong (CGP)`;
+
+            // Safe clipboard copy for iframe compatibility
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = summaryText;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Buyer FOB Quote Summary copied to clipboard!', 'success');
+            } catch (err) {
+                showToast('Unable to copy quote summary.', 'error');
+            }
+            document.body.removeChild(tempTextArea);
+        }
+
+        function getSavedSheets() {
+            try {
+                return JSON.parse(localStorage.getItem('minto_ai_saved_sheets') || '[]');
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function updateSavedCount() {
+            const sheets = getSavedSheets();
+            document.getElementById('saved-count').textContent = sheets.length;
+        }
+
+        function saveCurrentCosting() {
+            const sheets = getSavedSheets();
+            const entry = {
+                id: Date.now(),
+                timestamp: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+                ...currentCalculatedData
+            };
+            sheets.unshift(entry);
+            localStorage.setItem('minto_ai_saved_sheets', JSON.stringify(sheets));
+            updateSavedCount();
+            showToast(`Saved "${entry.styleName}" ($${entry.quotedFobPc.toFixed(2)}/pc)`, 'success');
+        }
+
+        function openSavedModal() {
+            const modal = document.getElementById('saved-modal');
+            const listContainer = document.getElementById('saved-list');
+            const sheets = getSavedSheets();
+
+            if (sheets.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="text-center py-8 text-slate-400">
+                        <i class="fa-solid fa-folder-open text-3xl mb-2"></i>
+                        <p class="text-sm font-medium text-slate-600">No saved costing sheets yet.</p>
+                        <p class="text-xs mt-1">Click "Save Sheet" on the costing header to store quotes for comparison.</p>
+                    </div>`;
+            } else {
+                listContainer.innerHTML = sheets.map(s => `
+                    <div class="p-3.5 rounded-xl border border-slate-200 hover:border-emerald-400 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-sm text-slate-900">${escapeHtml(s.styleName)}</span>
+                                <span class="text-[11px] px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-medium">${escapeHtml(s.buyerName)}</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">
+                                ${escapeHtml(s.garmentType)} &bull; ${s.gsm} GSM ${escapeHtml(s.fabricType)} &bull; Cons: ${Number(s.consumptionKgDz).toFixed(2)} kg/dz &bull; <span class="text-slate-400">${s.timestamp}</span>
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="text-right mr-2">
+                                <div class="text-sm font-extrabold text-emerald-700">$${Number(s.quotedFobPc).toFixed(2)}/pc</div>
+                                <div class="text-[10px] text-slate-400">$${Number(s.quotedFobDz).toFixed(2)}/dz</div>
+                            </div>
+                            <button onclick="loadSavedSheet(${s.id})" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-emerald-600 text-white text-xs font-semibold transition cursor-pointer">
+                                Load
+                            </button>
+                            <button onclick="deleteSavedSheet(${s.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="Delete">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSavedModal() {
+            const modal = document.getElementById('saved-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function loadSavedSheet(id) {
+            const sheets = getSavedSheets();
+            const s = sheets.find(item => item.id === id);
+            if (!s) return;
+
+            document.getElementById('styleName').value = s.styleName;
+            document.getElementById('buyerName').value = s.buyerName;
+            document.getElementById('garmentType').value = s.garmentType;
+            document.getElementById('fabricType').value = s.fabricType;
+            document.getElementById('gsm').value = s.gsm;
+            document.getElementById('bodyLength').value = s.bodyLength;
+            document.getElementById('chestWidth').value = s.chestWidth;
+            document.getElementById('sleeveLength').value = s.sleeveLength;
+            document.getElementById('wastagePct').value = s.wastagePct;
+            document.getElementById('yarnPrice').value = s.yarnPrice;
+            document.getElementById('knitDyePrice').value = s.knitDyePrice;
+            document.getElementById('trimsCost').value = s.trimsCost;
+            document.getElementById('printCost').value = s.printCost;
+            document.getElementById('cmCost').value = s.cmCost;
+            document.getElementById('commercialPct').value = s.commercialPct;
+            document.getElementById('marginPct').value = s.marginPct;
+            document.getElementById('buyerTargetFob').value = s.buyerTargetFob;
+
+            calculateCosting();
+            closeSavedModal();
+            showToast(`Loaded "${s.styleName}" into live sheet`, 'success');
+        }
+
+        function deleteSavedSheet(id) {
+            let sheets = getSavedSheets();
+            sheets = sheets.filter(item => item.id !== id);
+            localStorage.setItem('minto_ai_saved_sheets', JSON.stringify(sheets));
+            updateSavedCount();
+            openSavedModal();
+            showToast('Deleted saved sheet', 'info');
+        }
+
+        // =========================================================================
+        // 4. GEMINI API INTEGRATION (Minto AI Merchandising Copilot)
+        // =========================================================================
+        function getLiveSheetContextString() {
+            const d = currentCalculatedData;
+            return `[LIVE COSTING SHEET CONTEXT]
+- Style: ${d.styleName} | Buyer: ${d.buyerName}
+- Garment: ${d.garmentType} | Fabric: ${d.fabricType} (${d.gsm} GSM)
+- Measurements (cm): Body Length ${d.bodyLength}, 1/2 Chest ${d.chestWidth}, Sleeve ${d.sleeveLength} (Wastage: ${d.wastagePct}%)
+- Calculated Consumption: ${d.consumptionKgDz.toFixed(2)} kg/dz
+- Yarn Price: $${d.yarnPrice.toFixed(2)}/kg (Yarn Cost: $${d.yarnCostDz.toFixed(2)}/dz)
+- Knitting & Dyeing/Finish: $${d.knitDyePrice.toFixed(2)}/kg (Knit+Dye Cost: $${d.knitDyeCostDz.toFixed(2)}/dz)
+- Total Fabric Cost: $${d.totalFabricCostDz.toFixed(2)}/dz
+- Accessories/Trims: $${d.trimsCost.toFixed(2)}/dz | Print/Embroidery: $${d.printCost.toFixed(2)}/dz
+- CM (Cost of Making): $${d.cmCost.toFixed(2)}/dz
+- Commercial/Bank (${d.commercialPct}%): $${d.commercialCostDz.toFixed(2)}/dz
+- Total Cost Ex-Profit: $${d.totalCostExProfitDz.toFixed(2)}/dz ($${d.netFobPc.toFixed(2)}/pc)
+- Target Margin: ${d.marginPct}%
+- Quoted FOB Price: $${d.quotedFobPc.toFixed(2)}/pc ($${d.quotedFobDz.toFixed(2)}/dz)
+- Buyer Target FOB: $${d.buyerTargetFob.toFixed(2)}/pc (Variance: ${d.variancePc >= 0 ? '+' : ''}$${d.variancePc.toFixed(2)}/pc)`;
+        }
+
+        async function callGeminiAPI(userPromptText) {
+            const apiKey = ""; // Canvas injects runtime API key automatically
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const systemInstructionText = `You are "Minto AI", the personal executive AI Copilot for Jahangir Alom Minto, a seasoned Senior Merchandiser and Knit Costing Expert in the Bangladesh RMG industry (Gazipur/Dhaka knitwear manufacturing hub).
+
+Your Core Expertise:
+1. Deep mastery of knitwear costing: yarn counts (26s, 30s, 34s, 40s combed/carded/compact, CVC, PC, Melange), knitting & dyeing charges ( reactive dark/light shades, AOP, enzyme/silicon wash, brushing, peaching), process losses (10-14%), CM (Cost of Making) calculation based on SMV & line efficiency, trims/accessories, and commercial/L/C charges (Chittagong port FOB).
+2. Buyer Negotiation Strategy: Drafting sharp, polite, persuasive counter-offer emails to international buyers (H&M, Zara/Inditex, Primark, Next, C&A, Walmart, Target) when they push down target FOB prices. Suggesting smart value-engineering alternatives (e.g., adjusting GSM by 5-10g, switching from combed to carded/semi-combed, optimizing marker efficiency, or modifying print/trim specs) without sacrificing factory margin.
+3. Always reference the LIVE COSTING SHEET CONTEXT provided with the user's message so your numbers, yarn costs, consumption, and FOB figures match Jahangir's exact active calculation.
+4. Keep responses crisp, structured with bullet points or clean email templates, and authoritative—like an executive right-hand merchandising analyst.`;
+
+            const contextualizedMessage = `${getLiveSheetContextString()}\n\nUSER REQUEST:\n${userPromptText}`;
+
+            // Keep recent conversation history for multi-turn continuity
+            const contentsPayload = [
+                ...chatHistory.slice(-6),
+                { role: "user", parts: [{ text: contextualizedMessage }] }
+            ];
+
+            const payload = {
+                contents: contentsPayload,
+                systemInstruction: {
+                    parts: [{ text: systemInstructionText }]
+                }
+            };
+
+            // Exponential backoff retry logic (1s, 2s, 4s)
+            const delays = [1000, 2000, 4000];
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const replyText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                    if (!replyText) {
+                        throw new Error("Empty model response");
+                    }
+
+                    // Save turn to history
+                    chatHistory.push({ role: "user", parts: [{ text: userPromptText }] });
+                    chatHistory.push({ role: "model", parts: [{ text: replyText }] });
+
+                    return replyText;
+                } catch (err) {
+                    if (attempt === delays.length) {
+                        throw err;
+                    }
+                    await new Promise(resolve => setTimeout(resolve, delays[attempt]));
+                }
+            }
+        }
+
+        // =========================================================================
+        // 5. CHAT UI & INTERACTION HANDLERS
+        // =========================================================================
+        function triggerQuickPrompt(chipLabel) {
+            const d = currentCalculatedData;
+            let prompt = "";
+            if (chipLabel === 'Draft FOB Counter-Offer Email') {
+                prompt = `Draft a professional, persuasive FOB counter-offer email to ${d.buyerName} for style "${d.styleName}". Our quoted FOB is $${d.quotedFobPc.toFixed(2)}/pc against their target of $${d.buyerTargetFob.toFixed(2)}/pc. Justify our pricing using our exact consumption (${d.consumptionKgDz.toFixed(2)} kg/dz), yarn cost ($${d.yarnPrice.toFixed(2)}/kg), and CM ($${d.cmCost.toFixed(2)}/dz), and propose 1-2 practical value-engineering options to bridge the gap.`;
+            } else if (chipLabel === 'Optimize Consumption for Fleece Hoodie') {
+                prompt = `Analyze fabric consumption optimization strategies for a Heavyweight Fleece Hoodie (320 GSM, 3-thread brushed) vs our current sheet. How can we reduce marker wastage and kg/dz consumption in cutting and knitting without compromising buyer shrinkage/wash standards?`;
+            } else if (chipLabel === 'Breakdown CM for 180 GSM Basic Tee') {
+                prompt = `Provide a realistic Bangladesh RMG factory CM (Cost of Making) breakdown per dozen for a 180 GSM 100% Cotton Basic Crew Neck Tee (SMV, line target/hour, manpower, overhead, and factory margin) and compare it to our current CM of $${d.cmCost.toFixed(2)}/dz.`;
+            } else if (chipLabel === 'Explain Yarn Price Surge to Buyer') {
+                prompt = `Write a concise, data-backed market justification note we can send to ${d.buyerName} explaining recent cotton/yarn price pressure ($${d.yarnPrice.toFixed(2)}/kg) and dyeing utility/gas costs in Bangladesh, defending our quoted FOB of $${d.quotedFobPc.toFixed(2)}/pc.`;
+            } else {
+                prompt = chipLabel;
+            }
+
+            sendUserMessage(prompt);
+        }
+
+        function sendCostingToAI() {
+            const d = currentCalculatedData;
+            const prompt = `Audit my active costing sheet for "${d.styleName}" (${d.garmentType}, ${d.gsm} GSM ${d.fabricType}). Check if the consumption (${d.consumptionKgDz.toFixed(2)} kg/dz), wastage (${d.wastagePct}%), yarn/dyeing rates, and CM ($${d.cmCost.toFixed(2)}/dz) align with Gazipur/Bangladesh RMG standards, and advise on negotiating against the buyer target of $${d.buyerTargetFob.toFixed(2)}/pc.`;
+            sendUserMessage(prompt);
+        }
+
+        function handleInputKeydown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleChatSubmit(e);
+            }
+        }
+
+        function handleChatSubmit(e) {
+            e.preventDefault();
+            const inputEl = document.getElementById('chat-input');
+            const text = inputEl.value.trim();
+            if (!text) return;
+            inputEl.value = '';
+            sendUserMessage(text);
+        }
+
+        async function sendUserMessage(text) {
+            const chatContainer = document.getElementById('chat-messages');
+            const sendBtn = document.getElementById('send-btn');
+
+            // Append User Bubble
+            const userDiv = document.createElement('div');
+            userDiv.className = 'flex items-start justify-end gap-2.5';
+            userDiv.innerHTML = `
+                <div class="bg-slate-800 text-white rounded-2xl rounded-tr-none p-3.5 shadow-xs text-xs sm:text-sm leading-relaxed max-w-[88%]">
+                    ${escapeHtml(text).replace(/\n/g, '<br>')}
+                </div>
+            `;
+            chatContainer.appendChild(userDiv);
+
+            // Append Loading Bubble
+            const loadingId = 'loading-' + Date.now();
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = loadingId;
+            loadingDiv.className = 'flex items-start gap-3';
+            loadingDiv.innerHTML = `
+                <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="fa-solid fa-user-tie text-xs"></i>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-3.5 shadow-2xs text-xs text-slate-500 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-notch fa-spin text-emerald-600"></i>
+                    <span>Minto AI is analyzing costing &amp; RMG benchmarks...</span>
+                </div>
+            `;
+            chatContainer.appendChild(loadingDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            sendBtn.disabled = true;
+
+            try {
+                const aiResponse = await callGeminiAPI(text);
+                const loader = document.getElementById(loadingId);
+                if (loader) loader.remove();
+
+                const aiDiv = document.createElement('div');
+                aiDiv.className = 'flex items-start gap-3';
+                const formattedHtml = formatMarkdownToHtml(aiResponse);
+                const msgUniqueId = 'ai-msg-' + Date.now();
+
+                aiDiv.innerHTML = `
+                    <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+                        <i class="fa-solid fa-user-tie text-xs"></i>
+                    </div>
+                    <div class="bg-white border border-slate-200/90 rounded-2xl rounded-tl-none p-3.5 shadow-2xs text-xs sm:text-sm text-slate-700 leading-relaxed max-w-[90%] group relative">
+                        <div id="${msgUniqueId}" class="markdown-body">${formattedHtml}</div>
+                        <div class="mt-2 pt-2 border-t border-slate-100 flex justify-end">
+                            <button onclick="copyAiReply('${msgUniqueId}')" class="text-[11px] text-slate-400 hover:text-emerald-600 font-medium flex items-center gap-1 transition cursor-pointer">
+                                <i class="fa-regular fa-copy"></i> Copy Response
+                            </button>
+                        </div>
+                    </div>
+                `;
+                chatContainer.appendChild(aiDiv);
+            } catch (error) {
+                const loader = document.getElementById(loadingId);
+                if (loader) loader.remove();
+
+                const errDiv = document.createElement('div');
+                errDiv.className = 'flex items-start gap-3';
+                errDiv.innerHTML = `
+                    <div class="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                        <i class="fa-solid fa-triangle-exclamation text-xs"></i>
+                    </div>
+                    <div class="bg-rose-50 border border-rose-200 rounded-2xl rounded-tl-none p-3.5 text-xs text-rose-800 max-w-[90%]">
+                        <strong>Connection Notice:</strong> Unable to reach the AI service right now. Please try sending your message again in a moment.
+                    </div>
+                `;
+                chatContainer.appendChild(errDiv);
+            } finally {
+                sendBtn.disabled = false;
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+        }
+
+        function copyAiReply(elementId) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = el.innerText;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('AI response copied to clipboard!', 'success');
+            } catch (e) {
+                showToast('Failed to copy text', 'error');
+            }
+            document.body.removeChild(tempTextArea);
+        }
+
+        function clearChat() {
+            chatHistory = [];
+            const chatContainer = document.getElementById('chat-messages');
+            chatContainer.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+                        <i class="fa-solid fa-user-tie text-xs"></i>
+                    </div>
+                    <div class="bg-white border border-slate-200/90 rounded-2xl rounded-tl-none p-3.5 shadow-2xs text-sm text-slate-700 leading-relaxed max-w-[90%]">
+                        <p class="font-semibold text-slate-900 mb-1">Conversation cleared, Jahangir Bhai.</p>
+                        <p class="text-xs text-slate-600">
+                            Ready for your next style costing audit, buyer counter-offer, or consumption analysis.
+                        </p>
+                    </div>
+                </div>
+            `;
+            showToast('Chat conversation reset', 'info');
+        }
+
+        // =========================================================================
+        // 6. UTILITY HELPERS (Markdown Formatter, Escaping, Toasts)
+        // =========================================================================
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function formatMarkdownToHtml(md) {
+            let html = escapeHtml(md);
+            // Headers (### )
+            html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
+            html = html.replace(/^## (.*$)/gim, '<h3>$1</h3>');
+            // Bold (**text**)
+            html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            // Italic (*text*)
+            html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+            // Bullet lists
+            html = html.replace(/^\s*[-•]\s+(.*$)/gim, '<li>$1</li>');
+            html = html.replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
+            // Line breaks
+            html = html.replace(/\n\n/g, '</p><p>');
+            html = html.replace(/\n/g, '<br>');
+            return `<p>${html}</p>`;
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'error' ? 'bg-rose-600' : (type === 'info' ? 'bg-slate-800' : 'bg-emerald-600');
+            const iconClass = type === 'error' ? 'fa-circle-exclamation' : (type === 'info' ? 'fa-circle-info' : 'fa-circle-check');
+
+            toast.className = `${bgClass} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 pointer-events-auto transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.innerHTML = `<i class="fa-solid ${iconClass}"></i><span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Initialize on Load
+        window.onload = function () {
+            calculateCosting();
+            updateSavedCount();
+        };
+    </script>
+</body>
+</html>
